@@ -10,5 +10,6 @@ public class Product
     public int Stock { get; set; }
 
     public string PriceText => $"{Price:N0} so'm";
-    public string StockText => Stock > 0 ? $"{Stock} left" : "Out of stock";
+    public bool InStock => Stock > 0;
+    public string StockText => InStock ? $"{Stock} left" : "Out of stock";
 }
