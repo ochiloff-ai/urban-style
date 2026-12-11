@@ -19,7 +19,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        DateText.Text = DateTime.Now.ToString("dd MMMM yyyy");
+        DateText.Text = DateTime.Now.ToString("d-MMMM, yyyy");
 
         _products = SampleProducts.GetAll();
 
