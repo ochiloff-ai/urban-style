@@ -60,16 +60,21 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border Width="200" Margin="0,0,12,12" Padding="14" Background="White" CornerRadius="10">
+                                <Border Width="200" Margin="0,0,12,12" Background="White" CornerRadius="10">
                                     <StackPanel>
+                                        <Border Height="130" CornerRadius="10,10,0,0">
+                                            <Border.Background>
+                                                <ImageBrush ImageSource="{Binding ImagePath}" Stretch="UniformToFill"/>
+                                            </Border.Background>
+                                        </Border>
+                                        <StackPanel Margin="14,10,14,14">
                                         <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="15" TextTrimming="CharacterEllipsis"/>
-                                        <TextBlock Foreground="{StaticResource GrayText}" FontSize="12" Margin="0,2,0,8">
-                                            <Run Text="{Binding Category, Mode=OneWay}"/> · size <Run Text="{Binding Size, Mode=OneWay}"/>
-                                        </TextBlock>
+                                        <TextBlock Text="{Binding SizeText}" Foreground="{StaticResource GrayText}" FontSize="12" Margin="0,2,0,8"/>
                                         <TextBlock Text="{Binding PriceText}" FontSize="16" FontWeight="Bold"/>
                                         <TextBlock Text="{Binding StockText}" Foreground="{StaticResource GrayText}" FontSize="12" Margin="0,2,0,10"/>
                                         <Button Content="+ Add to cart" Style="{StaticResource AccentButton}"
                                                 IsEnabled="{Binding InStock}" Click="AddToCart_Click"/>
+                                        </StackPanel>
                                     </StackPanel>
                                 </Border>
                             </DataTemplate>
@@ -131,23 +136,29 @@
                                         <Border BorderBrush="#EEF0F3" BorderThickness="0,0,0,1" Padding="0,8">
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
                                                     <ColumnDefinition Width="*"/>
                                                     <ColumnDefinition Width="Auto"/>
                                                     <ColumnDefinition Width="100"/>
                                                     <ColumnDefinition Width="Auto"/>
                                                 </Grid.ColumnDefinitions>
-                                                <StackPanel>
+                                                <Border Width="42" Height="42" CornerRadius="6" Margin="0,0,10,0">
+                                                    <Border.Background>
+                                                        <ImageBrush ImageSource="{Binding Product.ImagePath}" Stretch="UniformToFill"/>
+                                                    </Border.Background>
+                                                </Border>
+                                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                                     <TextBlock Text="{Binding Product.Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                                                     <TextBlock Text="{Binding Product.PriceText}" Foreground="{StaticResource GrayText}" FontSize="12"/>
                                                 </StackPanel>
-                                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                                                     <Button Content="−" Style="{StaticResource SmallButton}" Click="Decrease_Click"/>
                                                     <TextBlock Text="{Binding Quantity}" Width="30" TextAlignment="Center" VerticalAlignment="Center"/>
                                                     <Button Content="+" Style="{StaticResource SmallButton}" Click="Increase_Click"/>
                                                 </StackPanel>
-                                                <TextBlock Grid.Column="2" Text="{Binding TotalText}" FontWeight="SemiBold"
+                                                <TextBlock Grid.Column="3" Text="{Binding TotalText}" FontWeight="SemiBold"
                                                            TextAlignment="Right" VerticalAlignment="Center"/>
-                                                <Button Grid.Column="3" Content="×" Style="{StaticResource SmallButton}" Margin="8,0,0,0"
+                                                <Button Grid.Column="4" Content="×" Style="{StaticResource SmallButton}" Margin="8,0,0,0"
                                                         Foreground="#D9534F" Click="Remove_Click"/>
                                             </Grid>
                                         </Border>
