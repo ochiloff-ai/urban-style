@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -12,6 +13,7 @@ public partial class MainWindow : Window
 {
     private const string AllCategories = "All categories";
 
+    private readonly Database _db;
     private readonly List<Product> _products;
     private readonly ICollectionView _productsView;
     private readonly Cart _cart = new();
@@ -21,7 +23,11 @@ public partial class MainWindow : Window
         InitializeComponent();
         DateText.Text = DateTime.Now.ToString("d-MMMM, yyyy");
 
-        _products = SampleProducts.GetAll();
+        // the database file is created next to the .exe on the first run
+        _db = new Database(Path.Combine(AppContext.BaseDirectory, "urbanstyle.db"));
+        _db.CreateTables();
+        _db.AddSampleProductsIfEmpty();
+        _products = _db.GetProducts();
 
         // the view lets us filter the list without changing the original list
         _productsView = CollectionViewSource.GetDefaultView(_products);
@@ -111,18 +117,52 @@ public partial class MainWindow : Window
     private void Pay_Click(object sender, RoutedEventArgs e)
     {
         string method = CashRadio.IsChecked == true ? "Cash" : "Card";
-        string lines = string.Join("\n", _cart.Items.Select(i => $"{i.Product.Name} x{i.Quantity} = {i.TotalText}"));
 
-        // take the sold items out of the stock
-        foreach (var item in _cart.Items)
-            item.Product.Stock -= item.Quantity;
+        int saleId;
+        try
+        {
+            saleId = _db.SaveSale(_cart, method);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Payment was not saved: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            return;
+        }
 
-        MessageBox.Show(
-            $"{lines}\n\nDiscount: {_cart.Discount:N0} so'm\nTOTAL: {_cart.Total:N0} so'm\nPaid by: {method}",
-            "Payment done", MessageBoxButton.OK, MessageBoxImage.Information);
+        // make the receipt before the cart is cleared
+        var sale = new Sale
+        {
+            Id = saleId,
+            CreatedAt = DateTime.Now,
+            PaymentMethod = method,
+            Subtotal = _cart.Subtotal,
+            Discount = _cart.Discount,
+            Total = _cart.Total,
+            Lines = _cart.Items.Select(i => new SaleLine
+            {
+                ProductName = i.Product.Name,
+                Quantity = i.Quantity,
+                Price = i.Product.Price,
+            }).ToList(),
+        };
 
         ResetCart();
+        ReloadStock();
+        new ReceiptWindow(sale) { Owner = this }.ShowDialog();
+    }
+
+    private void ReloadStock()
+    {
+        var fresh = _db.GetProducts();
+        foreach (var product in _products)
+            product.Stock = fresh.First(p => p.Id == product.Id).Stock;
         _productsView.Refresh(); // show the new stock numbers
+    }
+
+    private void Report_Click(object sender, RoutedEventArgs e)
+    {
+        var sales = _db.GetSalesForDay(DateTime.Today);
+        new SalesReportWindow(sales) { Owner = this }.ShowDialog();
     }
 
     private void ResetCart()

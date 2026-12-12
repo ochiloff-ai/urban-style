@@ -8,6 +8,8 @@
         <!-- header -->
         <Border DockPanel.Dock="Top" Background="{StaticResource DarkBrush}" Padding="20,12">
             <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Today's sales" Style="{StaticResource AccentButton}"
+                        Margin="20,0,0,0" Click="Report_Click"/>
                 <TextBlock x:Name="DateText" DockPanel.Dock="Right" Foreground="#AEB4C2" VerticalAlignment="Center"/>
                 <TextBlock Foreground="White" FontSize="22" FontWeight="Bold">
                     URBAN <Run Foreground="{StaticResource AccentBrush}">STYLE</Run>
