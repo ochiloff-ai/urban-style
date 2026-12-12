@@ -13,6 +13,7 @@ public class Sale
     public int ItemsCount => Lines.Sum(l => l.Quantity);
     public string TimeText => CreatedAt.ToString("HH:mm");
     public string TotalText => $"{Total:N0} so'm";
+    public string ProductsText => string.Join(", ", Lines.Select(l => $"{l.ProductName} x{l.Quantity}"));
 }
 
 public class SaleLine
@@ -22,5 +23,6 @@ public class SaleLine
     public decimal Price { get; set; }
 
     public decimal Total => Price * Quantity;
+    public string QuantityText => $"{Quantity} x {Price:N0}";
     public string TotalText => $"{Total:N0} so'm";
 }
